@@ -1,0 +1,75 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>BIST Katilim Donus</title>
+<style>
+:root{--bg:#fff;--fg:#1b1f24;--mut:#6b7280;--line:#e5e7eb;--hd:#0f3460;--al:#0f9d6b;--sat:#d63031;--bek:#e0a21b}
+@media(prefers-color-scheme:dark){:root{--bg:#10141a;--fg:#e6e8eb;--mut:#8b95a3;--line:#252c36;--hd:#1d3b6b}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.35 system-ui,sans-serif}
+header{padding:12px 14px 6px}h1{font-size:17px;margin:0 0 4px}.mut{color:var(--mut)}
+.bar{display:flex;gap:6px;padding:4px 14px 10px;flex-wrap:wrap}
+button,input,textarea{font:inherit;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)}
+button.on,button.go{background:var(--hd);color:#fff;border-color:var(--hd)}input{flex:1;min-width:100px}
+.prog{height:4px;background:var(--line)}.prog div{height:4px;width:0;background:var(--al)}
+.wrap{overflow:auto;max-height:calc(100vh - 175px);border-top:1px solid var(--line)}
+table{border-collapse:separate;border-spacing:0;width:max-content;min-width:100%}
+th,td{padding:7px 9px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th{position:sticky;top:0;background:var(--hd);color:#fff;font-size:12px;z-index:2}
+td.sym,th:first-child{text-align:left;position:sticky;left:0;background:var(--bg);z-index:1}th:first-child{background:var(--hd);z-index:3}
+td:nth-child(2),th:nth-child(2){text-align:center}
+.tag{display:inline-block;min-width:48px;text-align:center;padding:3px 8px;border-radius:6px;color:#fff;font-weight:700;font-size:12px}
+.AL{background:var(--al)}.SAT{background:var(--sat)}.BEKLE{background:var(--bek)}
+.pos{color:var(--al)}.neg{color:var(--sat)}tr.dim td{opacity:.55}small{color:var(--mut)}
+footer{padding:12px 14px;color:var(--mut);font-size:12px}
+#ed{display:none;padding:0 14px 10px}#ed textarea{width:100%;height:160px}
+</style></head><body>
+<header><h1>BIST Katilim - Donus Tarayici</h1><div class="mut" id="ozet">Hazir. TARA'ya dokun.</div></header>
+<div class="bar"><button class="go" id="tara">TARA</button><button data-f="" class="on f">Hepsi</button><button data-f="AL" class="f">AL</button>
+<button data-f="SAT" class="f">SAT</button><button data-f="BEKLE" class="f">BEKLE</button><button id="lb">Liste</button>
+<input id="q" placeholder="Sembol ara"></div>
+<div id="ed"><div class="mut">Hisse listesi (bosluk veya satirla ayir, .IS yazma). Katilim listesi degisince burayi guncelle.</div>
+<textarea id="ta"></textarea><div class="bar" style="padding:6px 0"><button id="kaydet" class="go">Kaydet</button><button id="varsayilan">Varsayilana don</button>
+<span class="mut">Min. hacim (mn TL):</span><input id="esik" type="number" value="5" style="max-width:80px;flex:none"></div></div>
+<div class="prog"><div id="pb"></div></div>
+<div class="wrap"><table><thead><tr><th>Hisse</th><th>Sinyal</th><th>Skor</th><th>Fiyat</th><th>Gun</th><th>5 Gun</th><th>Dusus</th><th>Dipten</th><th>Dip (gun)</th><th>RSI</th><th>MACD</th><th>Hacim</th><th>Ort. hacim<br>(mn TL)</th><th>Zayiflik<br>(0-4)</th></tr></thead><tbody id="b"></tbody></table></div>
+<footer>AL: skor &ge; 70, zayiflik 0, bugun yukari, hacim &ge; 1x, MA10 ustunde, onceki dusus &ge; %12. SAT: zayiflik &ge; 2, skor &lt; 35, bugun asagi, MA10 altinda ve (zayiflik 3+ veya %3+ dusus + hacim 1.3x). Digerleri BEKLE; dusuk hacimli hisse AL olamaz.
+Bu bir tarama filtresidir, tahmin degildir; esikler gecmis veride test edilmemistir. Haber/KAP/tedbir durumunu kontrol etmeden islem yapmayin. Yatirim tavsiyesi degildir. Veri: Yahoo Finance, gecikmeli olabilir.</footer>
+<script src="analiz.js"></script>
+<script>
+var VARS="ACSEL AHGAZ AKCNS AKFIS AKFYE AKHAN AKYHO ALBRK ALBTN ALCTL ALKA ALKIM ALTNY ANGEN ARASE ARDYZ ARENA ASELS ATAKP ATATP AVPGY AYDEM BAHKM BAKAB BANVT BASGZ BAYRK BEGYO BERA BETAE BIENY BIMAS BINBN BINHO BKRGY BLUME BMSTL BORSK BOSSA BRISA BRKSN BRLSM BUCIM BURCE BURVA BYDNR CATES CELHA CEMTS CIMSA CITAS CMBTN COSMO CVKMD CWENE DAPGM DARDL DCTTR DESPC DGATE DITAS DMSAS DNISI DOFER DOFRB DYOBY EBEBK EDATA EDIP EFOR EGEGY EGEPO EGGUB EGPRO EKGYO EKOS EKSUN ELITE EMPAE ENERY ENJSA EREGL ESCOM ESEN EUPWR EYGYO FADE FONET FORMT FORTE FRIGO FRMPL FZLGY GEDZA GENIL GEREL GESAN GLRMK GMTAS GOKNR GOLDA GOLTS GOODY GRSEL GUBRF HATSN HKTM HOROZ HRKET IHEVA IHLAS IHLGM IHYAY IMASM INGRM INTEM INTET ISDMR ISSEN IZFAS IZINV JANTS KARSN KATMR KBORU KCAER KFEIN KGYO KIMMR KLSER KMPUR KNFRT KOCMT KONKA KONYA KOTON KPEKS KRDMA KRDMB KRDMD KRGYO KRONT KRPLS KRSTL KRVGD KTLEV KUTPO KZBGY LINK LKMNH LMKDC LOGO LXGYO MAGEN MAKIM MARBL MAVI MCARD MEDTR MEGMT MEKAG MERCN MEYSU MNDTR MOGAN MOPAS MPARK NATEN NETAS NETCD NETGL NTGAZ OBAMS OBASE ONCSM ORGE OSTIM OZRDN OZYSR PAGYO PARSN PASEU PENGD PENTA PETKM PKART PLTUR PNLSN PNSUT POLHO QUAGR REEDR RODRG RUBNS SAFKR SAMAT SANKO SARKY SAYAS SDTTR SEGMN SELEC SELVA SILVR SMART SMRTG SNGYO SNICA SOHOE SOKE SRVGY SSAAT SURGY SUWEN TARKM TCKRC TEZOL TGSAS TKFEN TKNKA TKNSA TMPOL TUPRS TUREX TURGG UCAYM ULUSE VAKKO VANGD VBTYZ YATAS YEOTK YIGIT YKSLN YUNSA ZEDUR";
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+var liste=(ls("liste")||VARS).toUpperCase().replace(/\.IS/g,"").split(/[\s,;]+/).filter(Boolean);
+var sonuc=[],yok=[],f="",q="",bekleyen={},kuyruk=[],aktif=0,toplam=0,bitti=0,esik=5,t0=0,calisiyor=false;
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s).replace(/[&<>]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;"}[c]})}
+function pc(x,s){return(s===false?"":x>=0?"+":"")+(100*x).toFixed(1)+"%"}
+var SIRA={AL:0,SAT:1,BEKLE:2};
+function ciz(){
+  var a=sonuc.slice().sort(function(x,y){return(x.likit!==y.likit?(x.likit?-1:1):0)||SIRA[x.sinyal]-SIRA[y.sinyal]||(x.sinyal==="SAT"?y.zayif-x.zayif:0)||y.skor-x.skor});
+  var h="";a.forEach(function(r){
+    if(f&&r.sinyal!==f)return;if(q&&(r.sembol+" "+r.ad).toUpperCase().indexOf(q)<0)return;
+    h+='<tr class="'+(r.likit?"":"dim")+'"><td class="sym"><b>'+r.sembol+'</b><br><small>'+esc(r.ad.slice(0,22))+(r.likit?"":" - dusuk hacim")+'</small></td><td><span class="tag '+r.sinyal+'">'+r.sinyal+'</span></td><td>'+r.skor+'</td><td>'+r.fiyat.toFixed(2)+'</td><td class="'+(r.gun>0?"pos":r.gun<0?"neg":"")+'">'+pc(r.gun)+'</td><td>'+pc(r.bes)+'</td><td>'+pc(r.dusus,false)+'</td><td>'+pc(r.dipten)+'</td><td>'+r.dipGun+'</td><td>'+r.rsi.toFixed(0)+'</td><td>'+r.macd+'</td><td>'+r.hacimX.toFixed(1)+'x</td><td>'+r.ortHacim.toFixed(1)+'</td><td>'+r.zayif+'</td></tr>'});
+  $("b").innerHTML=h;
+  var n={AL:0,SAT:0,BEKLE:0};sonuc.forEach(function(r){n[r.sinyal]++});
+  $("ozet").textContent=new Date().toLocaleString("tr-TR")+" | "+sonuc.length+" hisse | AL "+n.AL+" SAT "+n.SAT+" BEKLE "+n.BEKLE+" | veri yok "+yok.length+(calisiyor?" | taraniyor "+bitti+"/"+toplam:"");
+}
+function sonraki(){
+  while(aktif<5&&kuyruk.length){var s=kuyruk.shift();aktif++;bekleyen[s.sym]=s;Android.fetch(s.sym)}
+  if(!kuyruk.length&&aktif===0&&calisiyor){calisiyor=false;$("tara").disabled=false;$("tara").textContent="TARA";
+    if(yok.length)$("ozet").title=yok.join(" ");ciz();if(yok.length)$("ozet").textContent+=" ("+yok.slice(0,12).join(" ")+(yok.length>12?" ...":"")+")"}
+}
+function onData(sym,txt){
+  var s=bekleyen[sym];delete bekleyen[sym];aktif--;if(!s)return;
+  var r=null;
+  if(txt){try{var d=seriCikar(JSON.parse(txt));if(d){r=analiz(d.o,d.h,d.l,d.c,d.v,esik);if(r){r.sembol=sym;r.ad=d.ad||sym}}}catch(e){}}
+  if(!r&&txt===""&&s.deneme<2){s.deneme++;kuyruk.push(s)}else{bitti++;if(r)sonuc.push(r);else yok.push(sym)}
+  $("pb").style.width=(100*bitti/toplam)+"%";if(bitti%10===0)ciz();sonraki();
+}
+$("tara").onclick=function(){
+  if(calisiyor)return;esik=parseFloat($("esik").value)||5;sonuc=[];yok=[];bitti=0;aktif=0;bekleyen={};
+  kuyruk=liste.map(function(s){return{sym:s,deneme:0}});toplam=kuyruk.length;calisiyor=true;
+  $("tara").disabled=true;$("tara").textContent="...";ciz();sonraki()};
+document.querySelectorAll(".f").forEach(function(b){b.onclick=function(){document.querySelectorAll(".f").forEach(function(x){x.classList.remove("on")});b.classList.add("on");f=b.dataset.f;ciz()}});
+$("q").oninput=function(e){q=e.target.value.toUpperCase();ciz()};
+$("lb").onclick=function(){var e=$("ed");e.style.display=e.style.display==="block"?"none":"block";$("ta").value=liste.join(" ")};
+$("kaydet").onclick=function(){liste=$("ta").value.toUpperCase().replace(/\.IS/g,"").split(/[\s,;]+/).filter(Boolean);ls("liste",liste.join(" "));$("ozet").textContent=liste.length+" hisse kaydedildi."};
+$("varsayilan").onclick=function(){ls("liste","");liste=VARS.split(" ");$("ta").value=VARS;$("ozet").textContent="Varsayilan Katilim listesi ("+liste.length+")."};
+</script></body></html>
