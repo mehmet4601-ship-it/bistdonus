@@ -20,6 +20,8 @@ td:nth-child(2),th:nth-child(2){text-align:center}
 .pos{color:var(--al)}.neg{color:var(--sat)}tr.dim td{opacity:.55}small{color:var(--mut)}
 footer{padding:12px 14px;color:var(--mut);font-size:12px}
 #ed{display:none;padding:0 14px 10px}#ed textarea{width:100%;height:160px}
+#ov{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:var(--bg);z-index:10;overflow:auto;padding:14px}#ov h2{margin:0 0 4px;font-size:18px}.big{font-size:24px;font-weight:700}.g{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.k{padding:8px 10px;border-radius:8px;background:var(--card);border:1px solid var(--line)}.k b{display:block;font-size:16px}.k span{color:var(--mut);font-size:12px}.st b{color:var(--sat)}.h1 b,.h2 b{color:var(--al)}.note{margin-top:12px;font-size:13px}.note li{margin:3px 0}tr[data-s]{cursor:pointer}
+:root{--card:#f6f7f9}@media(prefers-color-scheme:dark){:root{--card:#171d26}}
 </style></head><body>
 <header><h1>BIST Katilim - Donus Tarayici</h1><div class="mut" id="ozet">Hazir. TARA'ya dokun.</div></header>
 <div class="bar"><button class="go" id="tara">TARA</button><button data-f="" class="on f">Hepsi</button><button data-f="AL" class="f">AL</button>
@@ -32,6 +34,7 @@ footer{padding:12px 14px;color:var(--mut);font-size:12px}
 <div class="wrap"><table><thead><tr><th>Hisse</th><th>Sinyal</th><th>Skor</th><th>Fiyat</th><th>Gun</th><th>5 Gun</th><th>Dusus</th><th>Dipten</th><th>Dip (gun)</th><th>RSI</th><th>MACD</th><th>Hacim</th><th>Ort. hacim<br>(mn TL)</th><th>Zayiflik<br>(0-4)</th></tr></thead><tbody id="b"></tbody></table></div>
 <footer>AL: skor &ge; 70, zayiflik 0, bugun yukari, hacim &ge; 1x, MA10 ustunde, onceki dusus &ge; %12. SAT: zayiflik &ge; 2, skor &lt; 35, bugun asagi, MA10 altinda ve (zayiflik 3+ veya %3+ dusus + hacim 1.3x). Digerleri BEKLE; dusuk hacimli hisse AL olamaz.
 Bu bir tarama filtresidir, tahmin degildir; esikler gecmis veride test edilmemistir. Haber/KAP/tedbir durumunu kontrol etmeden islem yapmayin. Yatirim tavsiyesi degildir. Veri: Yahoo Finance, gecikmeli olabilir.</footer>
+<div id="ov"></div>
 <script src="analiz.js"></script>
 <script>
 var VARS="ACSEL AHGAZ AKCNS AKFIS AKFYE AKHAN AKYHO ALBRK ALBTN ALCTL ALKA ALKIM ALTNY ANGEN ARASE ARDYZ ARENA ASELS ATAKP ATATP AVPGY AYDEM BAHKM BAKAB BANVT BASGZ BAYRK BEGYO BERA BETAE BIENY BIMAS BINBN BINHO BKRGY BLUME BMSTL BORSK BOSSA BRISA BRKSN BRLSM BUCIM BURCE BURVA BYDNR CATES CELHA CEMTS CIMSA CITAS CMBTN COSMO CVKMD CWENE DAPGM DARDL DCTTR DESPC DGATE DITAS DMSAS DNISI DOFER DOFRB DYOBY EBEBK EDATA EDIP EFOR EGEGY EGEPO EGGUB EGPRO EKGYO EKOS EKSUN ELITE EMPAE ENERY ENJSA EREGL ESCOM ESEN EUPWR EYGYO FADE FONET FORMT FORTE FRIGO FRMPL FZLGY GEDZA GENIL GEREL GESAN GLRMK GMTAS GOKNR GOLDA GOLTS GOODY GRSEL GUBRF HATSN HKTM HOROZ HRKET IHEVA IHLAS IHLGM IHYAY IMASM INGRM INTEM INTET ISDMR ISSEN IZFAS IZINV JANTS KARSN KATMR KBORU KCAER KFEIN KGYO KIMMR KLSER KMPUR KNFRT KOCMT KONKA KONYA KOTON KPEKS KRDMA KRDMB KRDMD KRGYO KRONT KRPLS KRSTL KRVGD KTLEV KUTPO KZBGY LINK LKMNH LMKDC LOGO LXGYO MAGEN MAKIM MARBL MAVI MCARD MEDTR MEGMT MEKAG MERCN MEYSU MNDTR MOGAN MOPAS MPARK NATEN NETAS NETCD NETGL NTGAZ OBAMS OBASE ONCSM ORGE OSTIM OZRDN OZYSR PAGYO PARSN PASEU PENGD PENTA PETKM PKART PLTUR PNLSN PNSUT POLHO QUAGR REEDR RODRG RUBNS SAFKR SAMAT SANKO SARKY SAYAS SDTTR SEGMN SELEC SELVA SILVR SMART SMRTG SNGYO SNICA SOHOE SOKE SRVGY SSAAT SURGY SUWEN TARKM TCKRC TEZOL TGSAS TKFEN TKNKA TKNSA TMPOL TUPRS TUREX TURGG UCAYM ULUSE VAKKO VANGD VBTYZ YATAS YEOTK YIGIT YKSLN YUNSA ZEDUR";
@@ -46,8 +49,8 @@ function ciz(){
   var a=sonuc.slice().sort(function(x,y){return(x.likit!==y.likit?(x.likit?-1:1):0)||SIRA[x.sinyal]-SIRA[y.sinyal]||(x.sinyal==="SAT"?y.zayif-x.zayif:0)||y.skor-x.skor});
   var h="";a.forEach(function(r){
     if(f&&r.sinyal!==f)return;if(q&&(r.sembol+" "+r.ad).toUpperCase().indexOf(q)<0)return;
-    h+='<tr class="'+(r.likit?"":"dim")+'"><td class="sym"><b>'+r.sembol+'</b>'+(r.likit?"":'<br><small>dusuk hcm</small>')+'</td><td><span class="tag '+r.sinyal+'">'+r.sinyal+'</span></td><td>'+r.skor+'</td><td>'+r.fiyat.toFixed(2)+'</td><td class="'+(r.gun>0?"pos":r.gun<0?"neg":"")+'">'+pc(r.gun)+'</td><td>'+pc(r.bes)+'</td><td>'+pc(r.dusus,false)+'</td><td>'+pc(r.dipten)+'</td><td>'+r.dipGun+'</td><td>'+r.rsi.toFixed(0)+'</td><td>'+r.macd+'</td><td>'+r.hacimX.toFixed(1)+'x</td><td>'+r.ortHacim.toFixed(1)+'</td><td>'+r.zayif+'</td></tr>'});
-  $("b").innerHTML=h;
+    h+='<tr data-s="'+r.sembol+'" class="'+(r.likit?"":"dim")+'"><td class="sym"><b>'+r.sembol+'</b>'+(r.likit?"":'<br><small>dusuk hcm</small>')+'</td><td><span class="tag '+r.sinyal+'">'+r.sinyal+'</span></td><td>'+r.skor+'</td><td>'+r.fiyat.toFixed(2)+'</td><td class="'+(r.gun>0?"pos":r.gun<0?"neg":"")+'">'+pc(r.gun)+'</td><td>'+pc(r.bes)+'</td><td>'+pc(r.dusus,false)+'</td><td>'+pc(r.dipten)+'</td><td>'+r.dipGun+'</td><td>'+r.rsi.toFixed(0)+'</td><td>'+r.macd+'</td><td>'+r.hacimX.toFixed(1)+'x</td><td>'+r.ortHacim.toFixed(1)+'</td><td>'+r.zayif+'</td></tr>'});
+  $("b").innerHTML=h;document.querySelectorAll("#b tr").forEach(function(tr){tr.onclick=function(){ac(tr.dataset.s)}});
   var n={AL:0,SAT:0,BEKLE:0};sonuc.forEach(function(r){n[r.sinyal]++});
   $("ozet").textContent=new Date().toLocaleString("tr-TR")+" | "+sonuc.length+" hisse | AL "+n.AL+" SAT "+n.SAT+" BEKLE "+n.BEKLE+" | veri yok "+yok.length+(calisiyor?" | taraniyor "+bitti+"/"+toplam:"");
 }
@@ -63,6 +66,33 @@ function onData(sym,txt){
   if(!r&&txt===""&&s.deneme<2){s.deneme++;kuyruk.push(s)}else{bitti++;if(r)sonuc.push(r);else yok.push(sym)}
   $("pb").style.width=(100*bitti/toplam)+"%";if(bitti%10===0)ciz();sonraki();
 }
+
+function p2(x,a){return nf(x)+" ("+((x-a)/a>=0?"+":"")+(100*(x-a)/a).toFixed(1)+"%)"}
+function nf(x){return x.toLocaleString("tr-TR",{minimumFractionDigits:2,maximumFractionDigits:2})}
+function ac(sym){
+  var r=sonuc.filter(function(x){return x.sembol===sym})[0];if(!r)return;
+  var v=r.seviye,h='<button id="kp">&larr; Kapat</button><h2 style="margin-top:12px">'+r.sembol+' <span class="tag '+r.sinyal+'">'+r.sinyal+'</span></h2><div class="mut">'+esc(r.ad)+'</div>'+
+  '<div style="margin-top:8px"><span class="big">'+nf(r.fiyat)+'</span> <small>gun '+pc(r.gun)+' | skor '+r.skor+' | zayiflik '+r.zayif+' | RSI '+r.rsi.toFixed(0)+'</small></div>';
+  if(r.sinyal==="AL"&&v){
+    h+='<div class="g"><div class="k"><span>ALIS (giris)</span><b>'+nf(v.giris)+'</b></div>'+
+    '<div class="k st"><span>ZARAR DURDUR</span><b>'+p2(v.stop,v.giris)+'</b></div>'+
+    '<div class="k h1"><span>HEDEF 1 (1R)</span><b>'+p2(v.hedef1,v.giris)+'</b></div>'+
+    '<div class="k h2"><span>HEDEF 2 (2R)</span><b>'+p2(v.hedef2,v.giris)+'</b></div></div>';
+    if(r.direnc<v.hedef1)h+='<div class="note"><b>Dikkat:</b> direnc '+nf(r.direnc)+' hedef 1\'den once; cikisi orada dusun.</div>';
+    h+='<div class="note">Stop: dibin (<b>'+nf(r.dip)+'</b>) hemen alti ya da 1 ATR (hangisi uzaksa, en fazla 2,5 ATR). Risk/odul 1:2. Borsada gunluk limit %10 oldugu icin stop atlanabilir (bosluk).</div>';
+  }else if(r.sinyal==="SAT"){
+    h+='<div class="note"><b>Elinde varsa cikisi dusun.</b> Guncel fiyat civari: '+nf(r.fiyat)+'. Zayiflik nedenleri:<ul>'+r.neden.map(function(x){return"<li>"+x+"</li>"}).join("")+'</ul>'+
+    'Toparlanma onayi: MA10 ('+nf(r.ma10)+') ustunde kapanis. Asagida destek: <b>'+nf(r.destek)+'</b>.</div>';
+  }else{
+    h+='<div class="note"><b>Neden AL degil:</b><ul>'+(r.eksik.length?r.eksik.map(function(x){return"<li>"+x+"</li>"}).join(""):"<li>Belirgin bir eksik yok</li>")+'</ul>Alim icin izlenecek: MA10 ('+nf(r.ma10)+') ustunde hacimli kapanis. Zayiflik nedenleri: '+(r.neden.length?r.neden.join("; "):"yok")+'.</div>';
+  }
+  h+='<div class="g"><div class="k"><span>Destek</span><b>'+nf(r.destek)+'</b></div><div class="k"><span>Direnc</span><b>'+nf(r.direnc)+'</b></div>'+
+  '<div class="k"><span>Dip (30g)</span><b>'+nf(r.dip)+'</b><span>'+r.dipGun+' gun once</span></div><div class="k"><span>Zirve (60g kapanis)</span><b>'+nf(r.zirve)+'</b></div>'+
+  '<div class="k"><span>MA10 / MA20</span><b>'+nf(r.ma10)+' / '+nf(r.ma20)+'</b></div><div class="k"><span>ATR (gunluk)</span><b>'+nf(r.atr)+'</b></div></div>'+
+  '<div class="note mut">Seviyeler gunluk mumlardan hesaplanir; tahmin degildir, test edilmemistir. Haber/KAP ve tedbir durumunu kontrol et. Yatirim tavsiyesi degildir.</div>';
+  var o=$("ov");o.innerHTML=h;o.style.display="block";o.scrollTop=0;$("kp").onclick=kapat;
+}
+function kapat(){var o=$("ov");if(o&&o.style.display==="block"){o.style.display="none";return true}return false}
 $("tara").onclick=function(){
   if(calisiyor)return;esik=parseFloat($("esik").value)||5;sonuc=[];yok=[];bitti=0;aktif=0;bekleyen={};
   kuyruk=liste.map(function(s){return{sym:s,deneme:0}});toplam=kuyruk.length;calisiyor=true;

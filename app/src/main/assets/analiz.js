@@ -65,8 +65,43 @@ function analiz(o, h, l, c, v, esik) {
   else if (zayif >= 2 && s < 35 && gun < 0 && c[i] < sma(c, i, 10) && (zayif >= 3 || (gun <= -0.03 && volx >= 1.3))) sinyal = "SAT";
   else if (s >= 70 && zayif === 0 && gun > 0 && volx >= 1 && c[i] > sma(c, i, 10) && dusus <= -0.12) sinyal = "AL";
   else sinyal = "BEKLE";
+  // ---- islem plani (detay penceresi icin) ----
+  var tr = [], atr = 0;
+  for (var k = 1; k < n; k++) tr.push(Math.max(h[k] - l[k], Math.abs(h[k] - c[k - 1]), Math.abs(l[k] - c[k - 1])));
+  atr = sum(tr, 0, 14) / 14; for (var k = 14; k < tr.length; k++) atr = (atr * 13 + tr[k]) / 14;
+  var px = c[i], ma10 = sma(c, i, 10), ma20 = sma(c, i, 20), zirve = mx(c, i - 59, i + 1);
+  var plo = [], phi = [];
+  for (var k = Math.max(3, n - 80); k < n - 3; k++) {
+    var a1 = true, a2 = true;
+    for (var j = 1; j <= 3; j++) { if (!(l[k] < l[k - j] && l[k] < l[k + j])) a1 = false; if (!(h[k] > h[k - j] && h[k] > h[k + j])) a2 = false; }
+    if (a1) plo.push(l[k]); if (a2) phi.push(h[k]);
+  }
+  var destek = null, direnc = null;
+  for (var k = 0; k < plo.length; k++) if (plo[k] < px && (destek === null || plo[k] > destek)) destek = plo[k];
+  for (var k = 0; k < phi.length; k++) if (phi[k] > px && (direnc === null || phi[k] < direnc)) direnc = phi[k];
+  if (destek === null) destek = mn(l, i - 19, i + 1);
+  if (direnc === null) direnc = mx(h, i - 19, i + 1);
+  var seviye = null;
+  if (sinyal === "AL") {
+    var sr = Math.min(m - 0.2 * atr, px - 1.0 * atr), st = Math.max(sr, px - 2.5 * atr), risk = px - st;
+    seviye = { giris: px, stop: st, hedef1: px + risk, hedef2: px + 2 * risk, risk: risk };
+  }
+  var eksik = [];
+  if (!likit) eksik.push("Hacim dusuk (ort. " + ortTl.toFixed(1) + " mn TL < " + esik + ")");
+  if (s < 70) eksik.push("Skor " + Math.round(s) + " (70 gerekli)");
+  if (zayif > 0) eksik.push("Zayiflik " + zayif + " (0 olmali)");
+  if (!(gun > 0)) eksik.push("Bugun yukari kapanmadi");
+  if (!(volx >= 1)) eksik.push("Hacim " + volx.toFixed(1) + "x (1x gerekli)");
+  if (!(px > ma10)) eksik.push("Fiyat MA10 (" + ma10.toFixed(2) + ") altinda");
+  if (!(dusus <= -0.12)) eksik.push("Onceki dusus %" + (100 * -dusus).toFixed(0) + " (en az %12)");
+  var neden = [];
+  if (hist[i] < 0 && (hist[i - 1] >= 0 || hist[i - 2] >= 0 || hist[i - 3] >= 0)) neden.push("MACD son 3 barda negatife dondu");
+  if (asagi) neden.push("Fiyat MA10 altina indi");
+  if (gun <= -0.03 && volx >= 1.3) neden.push("Hacimli sert dusus");
+  if (c[i] <= mn(c, i - 20, i)) neden.push("20 gunluk en dusuk kapanis");
   return { fiyat: c[i], gun: gun, bes: bes, dusus: dusus, dipten: dipYuk, dipGun: dipGun, rsi: rsiNow,
-    macd: macdT, hacimX: volx, ortHacim: ortTl, likit: likit, skor: Math.round(s), zayif: zayif, sinyal: sinyal };
+    macd: macdT, hacimX: volx, ortHacim: ortTl, likit: likit, skor: Math.round(s), zayif: zayif, sinyal: sinyal,
+    atr: atr, ma10: ma10, ma20: ma20, zirve: zirve, dip: m, destek: destek, direnc: direnc, seviye: seviye, eksik: eksik, neden: neden };
 }
 function seriCikar(js) {
   try {
