@@ -30,7 +30,13 @@ public class MainActivity extends Activity {
     }
 
     @Override
-    public void onBackPressed() { finish(); }
+    public void onBackPressed() {
+        web.evaluateJavascript("(function(){return typeof kapat==='function'&&kapat()})()", new android.webkit.ValueCallback<String>() {
+            public void onReceiveValue(String v) {
+                if (!"true".equals(v)) finish();
+            }
+        });
+    }
 
     private String get(String sym) {
         HttpURLConnection c = null;
