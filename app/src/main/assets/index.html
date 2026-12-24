@@ -55,23 +55,28 @@ function ciz(){
   $("ozet").textContent=new Date().toLocaleString("tr-TR")+" | "+sonuc.length+" hisse | AL "+n.AL+" SAT "+n.SAT+" BEKLE "+n.BEKLE+" | veri yok "+yok.length+(calisiyor?" | taraniyor "+bitti+"/"+toplam:"");
 }
 function sonraki(){
-  while(aktif<5&&kuyruk.length){var s=kuyruk.shift();aktif++;bekleyen[s.sym]=s;Android.fetch(s.sym)}
+  while(aktif<8&&kuyruk.length){var s=kuyruk.shift();aktif++;s.dTxt=null;s.iTxt=null;s.dOk=false;s.iOk=false;bekleyen[s.sym]=s;Android.fetch(s.sym);Android.fetchI(s.sym)}
   if(!kuyruk.length&&aktif===0&&calisiyor){calisiyor=false;$("tara").disabled=false;$("tara").textContent="TARA";
     if(yok.length)$("ozet").title=yok.join(" ");ciz();if(yok.length)$("ozet").textContent+=" ("+yok.slice(0,12).join(" ")+(yok.length>12?" ...":"")+")"}
 }
-function onData(sym,txt){
-  var s=bekleyen[sym];delete bekleyen[sym];aktif--;if(!s)return;
-  var r=null;
-  if(txt){try{var d=seriCikar(JSON.parse(txt));if(d){r=analiz(d.o,d.h,d.l,d.c,d.v,esik);if(r){r.sembol=sym;r.ad=d.ad||sym}}}catch(e){}}
+function onData(sym,txt){var s=bekleyen[sym];if(!s)return;s.dTxt=txt;s.dOk=true;bit(sym)}
+function onDataI(sym,txt){var s=bekleyen[sym];if(!s)return;s.iTxt=txt;s.iOk=true;bit(sym)}
+function bit(sym){
+  var s=bekleyen[sym];if(!s||!(s.dOk&&s.iOk))return;delete bekleyen[sym];aktif--;
+  var txt=s.dTxt,r=null;
+  if(txt){try{var d=seriCikar(JSON.parse(txt));if(d){
+    if(s.iTxt){try{gunIciUygula(d,JSON.parse(s.iTxt))}catch(e2){}}
+    r=analiz(d.o,d.h,d.l,d.c,d.v,esik);if(r){r.sembol=sym;r.ad=d.ad||sym;r.tarih=d.tarih;r.pz=d.piyasaZamani}}}catch(e){}}
   if(!r&&txt===""&&s.deneme<2){s.deneme++;kuyruk.push(s)}else{bitti++;if(r)sonuc.push(r);else yok.push(sym)}
   $("pb").style.width=(100*bitti/toplam)+"%";if(bitti%10===0)ciz();sonraki();
 }
 
 function p2(x,a){return nf(x)+" ("+((x-a)/a>=0?"+":"")+(100*(x-a)/a).toFixed(1)+"%)"}
 function nf(x){return x.toLocaleString("tr-TR",{minimumFractionDigits:2,maximumFractionDigits:2})}
+function vz(r){var t=r.pz||r.tarih;if(!t)return'?';var d=new Date(t*1000);return d.toLocaleDateString('tr-TR')+' '+d.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})}
 function ac(sym){
   var r=sonuc.filter(function(x){return x.sembol===sym})[0];if(!r)return;
-  var v=r.seviye,h='<button id="kp">&larr; Kapat</button><h2 style="margin-top:12px">'+r.sembol+' <span class="tag '+r.sinyal+'">'+r.sinyal+'</span></h2><div class="mut">'+esc(r.ad)+'</div>'+
+  var v=r.seviye,h='<button id="kp">&larr; Kapat</button><h2 style="margin-top:12px">'+r.sembol+' <span class="tag '+r.sinyal+'">'+r.sinyal+'</span></h2><div class="mut">'+esc(r.ad)+' | veri: '+vz(r)+'</div>'+
   '<div style="margin-top:8px"><span class="big">'+nf(r.fiyat)+'</span> <small>gun '+pc(r.gun)+' | skor '+r.skor+' | zayiflik '+r.zayif+' | RSI '+r.rsi.toFixed(0)+'</small></div>';
   if(r.sinyal==="AL"&&v){
     h+='<div class="g"><div class="k"><span>ALIS (giris)</span><b>'+nf(v.giris)+'</b></div>'+

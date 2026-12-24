@@ -105,12 +105,48 @@ function analiz(o, h, l, c, v, esik) {
 }
 function seriCikar(js) {
   try {
-    var r = js.chart.result[0], q = r.indicators.quote[0], O = [], H = [], L = [], C = [], V = [];
+    var r = js.chart.result[0], q = r.indicators.quote[0], O = [], H = [], L = [], C = [], V = [], T = [];
     for (var i = 0; i < q.close.length; i++) {
-      if (q.open[i] == null || q.high[i] == null || q.low[i] == null || q.close[i] == null) continue;
-      O.push(q.open[i]); H.push(q.high[i]); L.push(q.low[i]); C.push(q.close[i]); V.push(q.volume[i] || 0);
+      if (q.close[i] == null) continue;
+      var cl = q.close[i];
+      O.push(q.open[i] == null ? cl : q.open[i]); H.push(q.high[i] == null ? cl : q.high[i]);
+      L.push(q.low[i] == null ? cl : q.low[i]); C.push(cl); V.push(q.volume[i] || 0); T.push(r.timestamp ? r.timestamp[i] : 0);
     }
-    return { ad: (r.meta && (r.meta.shortName || r.meta.longName)) || "", o: O, h: H, l: L, c: C, v: V };
+    var m = r.meta || {}, n = C.length, gun = function (t) { return Math.floor((t + 10800) / 86400); };
+    var rp = m.regularMarketPrice, rt = m.regularMarketTime;
+    if (n && rp > 0 && rt) {
+      if (gun(T[n - 1]) === gun(rt)) {
+        C[n - 1] = rp; H[n - 1] = Math.max(H[n - 1], rp); L[n - 1] = Math.min(L[n - 1], rp);
+      } else if (gun(rt) > gun(T[n - 1])) {
+        var hi = m.regularMarketDayHigh > 0 ? m.regularMarketDayHigh : rp, lo = m.regularMarketDayLow > 0 ? m.regularMarketDayLow : rp;
+        O.push(C[n - 1]); H.push(Math.max(hi, rp)); L.push(Math.min(lo, rp)); C.push(rp); V.push(m.regularMarketVolume || 0); T.push(rt);
+      }
+    }
+    var son = T.length ? T[T.length - 1] : 0;
+    return { ad: m.shortName || m.longName || "", o: O, h: H, l: L, c: C, v: V, tarih: son, piyasaZamani: rt || 0 };
   } catch (e) { return null; }
 }
-if (typeof module !== "undefined") module.exports = { analiz: analiz, seriCikar: seriCikar };
+// 5 dakikalik gun ici veriden en guncel fiyati al (Yahoo sayfasindaki 1G grafigiyle ayni kaynak)
+function gunIciUygula(d, js) {
+  var r = js.chart.result[0], q = r.indicators.quote[0], ts = r.timestamp || [], n = d.c.length;
+  var gun = function (t) { return Math.floor((t + 10800) / 86400); };
+  var lastC = null, lastT = 0, hi = -Infinity, lo = Infinity, vol = 0, first = null;
+  for (var i = 0; i < ts.length; i++) {
+    if (q.close[i] == null) continue;
+    if (first === null) first = q.open[i] != null ? q.open[i] : q.close[i];
+    lastC = q.close[i]; lastT = ts[i];
+    hi = Math.max(hi, q.high[i] != null ? q.high[i] : lastC); lo = Math.min(lo, q.low[i] != null ? q.low[i] : lastC);
+    vol += q.volume[i] || 0;
+  }
+  if (lastC === null || !n) return false;
+  var gd = gun(d.tarih || 0), gi = gun(lastT);
+  if (gi === gd) {
+    d.c[n - 1] = lastC; d.h[n - 1] = Math.max(d.h[n - 1], hi); d.l[n - 1] = Math.min(d.l[n - 1], lo);
+    if (vol > d.v[n - 1]) d.v[n - 1] = vol;
+  } else if (gi > gd) {
+    d.o.push(first); d.h.push(hi); d.l.push(lo); d.c.push(lastC); d.v.push(vol);
+  } else return false;
+  d.tarih = lastT; d.piyasaZamani = lastT;
+  return true;
+}
+if (typeof module !== "undefined") module.exports = { gunIciUygula: gunIciUygula, analiz: analiz, seriCikar: seriCikar };
