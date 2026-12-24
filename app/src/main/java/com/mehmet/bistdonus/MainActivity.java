@@ -15,7 +15,7 @@ import org.json.JSONObject;
 
 public class MainActivity extends Activity {
     private WebView web;
-    private final ExecutorService pool = Executors.newFixedThreadPool(5);
+    private final ExecutorService pool = Executors.newFixedThreadPool(8);
 
     @Override
     protected void onCreate(Bundle b) {
@@ -38,10 +38,10 @@ public class MainActivity extends Activity {
         });
     }
 
-    private String get(String sym) {
+    private String get(String sym, String qs) {
         HttpURLConnection c = null;
         try {
-            URL u = new URL("https://query1.finance.yahoo.com/v8/finance/chart/" + sym + ".IS?range=1y&interval=1d");
+            URL u = new URL("https://query1.finance.yahoo.com/v8/finance/chart/" + sym + ".IS?" + qs);
             c = (HttpURLConnection) u.openConnection();
             c.setConnectTimeout(15000);
             c.setReadTimeout(20000);
@@ -62,14 +62,19 @@ public class MainActivity extends Activity {
 
     private class Bridge {
         @JavascriptInterface
-        public void fetch(final String raw) {
+        public void fetch(final String raw) { run(raw, "range=1y&interval=1d", "onData"); }
+
+        @JavascriptInterface
+        public void fetchI(final String raw) { run(raw, "range=1d&interval=5m", "onDataI"); }
+
+        private void run(final String raw, final String qs, final String cb) {
             final String sym = raw.replaceAll("[^A-Za-z0-9]", "");
             pool.execute(new Runnable() {
                 public void run() {
-                    final String r = get(sym);
+                    final String r = get(sym, qs);
                     runOnUiThread(new Runnable() {
                         public void run() {
-                            web.evaluateJavascript("onData(" + JSONObject.quote(sym) + "," + JSONObject.quote(r) + ")", null);
+                            web.evaluateJavascript(cb + "(" + JSONObject.quote(sym) + "," + JSONObject.quote(r) + ")", null);
                         }
                     });
                 }
