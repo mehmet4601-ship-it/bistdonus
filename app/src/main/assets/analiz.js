@@ -18,7 +18,7 @@ function sma(c, i, k) { return i >= k - 1 ? sum(c, i - k + 1, i + 1) / k : 0; }
 function mn(a, s, e) { var m = Infinity; for (var i = s; i < e; i++) if (a[i] < m) m = a[i]; return m; }
 function mx(a, s, e) { var m = -Infinity; for (var i = s; i < e; i++) if (a[i] > m) m = a[i]; return m; }
 
-function analiz(o, h, l, c, v, esik) {
+function analiz(o, h, l, c, v, esik, endeks) {
   var n = c.length;
   if (n < 61 || c[0] <= 0) return null;
   var i = n - 1;
@@ -81,8 +81,38 @@ function analiz(o, h, l, c, v, esik) {
   for (var k = 0; k < phi.length; k++) if (phi[k] > px && (direnc === null || phi[k] < direnc)) direnc = phi[k];
   if (destek === null) destek = mn(l, i - 19, i + 1);
   if (direnc === null) direnc = mx(h, i - 19, i + 1);
+  // ---- ADAY: AL'a yaklasan, erken donus isaretleri tasiyan hisseler ----
+  var up = 0, dn = 0;
+  for (var k = i - 9; k <= i; k++) { if (c[k] > c[k - 1]) up += v[k]; else if (c[k] < c[k - 1]) dn += v[k]; }
+  var birikim = dn > 0 ? up / dn : (up > 0 ? 9 : 0);
+  var yDip = false, uyumsuz = false, pl = [];
+  for (var k = Math.max(3, n - 60); k < n - 3; k++) {
+    var okp = true; for (var j = 1; j <= 3; j++) if (!(l[k] < l[k - j] && l[k] < l[k + j])) okp = false;
+    if (okp) pl.push(k);
+  }
+  if (pl.length >= 2) {
+    var p2 = pl[pl.length - 1], p1 = pl[pl.length - 2];
+    if (p2 - p1 >= 5) {
+      if (l[p2] >= l[p1] * 0.98) yDip = true;
+      if (l[p2] <= l[p1] * 1.03 && rsiSeri(c)[p2] > rsiSeri(c)[p1] + 3) uyumsuz = true;
+    }
+  }
+  var ustSinir = Math.min(0.15, Math.max(0.06, 2.5 * atr / px));
+  var isaretler = [
+    { ok: macdT !== "-", t: "MACD toparliyor / kesisim" },
+    { ok: rsiMin < 40 && rsiNow >= rsiMin + 4 && rsiNow <= 60, t: "RSI asiri satimdan donuyor" },
+    { ok: dipGun >= 2 && dipGun <= 8, t: "Dip yeni olusmus (2-8 gun once)" },
+    { ok: dipYuk >= 0.03 && dipYuk <= ustSinir, t: "Dipten %3-" + Math.round(100 * ustSinir) + " yukselmis (sinir = 2,5 x ATR)" },
+    { ok: birikim >= 1.2, t: "Hacim birikimi (yukselen gun hacmi >= 1,2x dusen gun)" },
+    { ok: yDip || uyumsuz, t: "Yuksek dip / cift dip ya da RSI uyumsuzlugu" },
+    { ok: h[i] > l[i] && c[i] > o[i] && (c[i] - l[i]) / (h[i] - l[i]) >= 0.6, t: "Guclu kapanis (gunun ust %40'inda, yesil mum)" }
+  ];
+  if (endeks && endeks.bes != null) isaretler.push({ ok: bes > endeks.bes, t: "Son 5 gunde endeksten guclu" });
+  var isaretSayi = 0; for (var k = 0; k < isaretler.length; k++) if (isaretler[k].ok) isaretSayi++;
+  var etiket = sinyal;
+  if (sinyal === "BEKLE" && likit && zayif === 0 && dusus <= -0.12 && gun >= -0.02 && px >= ma10 * 0.97 && s >= 50 && isaretSayi >= 5) etiket = "ADAY";
   var seviye = null;
-  if (sinyal === "AL") {
+  if (sinyal === "AL" || etiket === "ADAY") {
     var sr = Math.min(m - 0.2 * atr, px - 1.0 * atr), st = Math.max(sr, px - 2.5 * atr), risk = px - st;
     seviye = { giris: px, stop: st, hedef1: px + risk, hedef2: px + 2 * risk, risk: risk };
   }
@@ -100,7 +130,7 @@ function analiz(o, h, l, c, v, esik) {
   if (gun <= -0.03 && volx >= 1.3) neden.push("Hacimli sert dusus");
   if (c[i] <= mn(c, i - 20, i)) neden.push("20 gunluk en dusuk kapanis");
   return { fiyat: c[i], gun: gun, bes: bes, dusus: dusus, dipten: dipYuk, dipGun: dipGun, rsi: rsiNow,
-    macd: macdT, hacimX: volx, ortHacim: ortTl, likit: likit, skor: Math.round(s), zayif: zayif, sinyal: sinyal,
+    macd: macdT, etiket: etiket, isaretler: isaretler, isaretSayi: isaretSayi, hacimX: volx, ortHacim: ortTl, likit: likit, skor: Math.round(s), zayif: zayif, sinyal: sinyal,
     atr: atr, ma10: ma10, ma20: ma20, zirve: zirve, dip: m, destek: destek, direnc: direnc, seviye: seviye, eksik: eksik, neden: neden };
 }
 function seriCikar(js) {
