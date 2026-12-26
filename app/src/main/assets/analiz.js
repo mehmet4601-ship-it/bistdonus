@@ -115,11 +115,16 @@ function analiz(o, h, l, c, v, esik, endeks) {
   var isaretSayi = 0; for (var k = 0; k < isaretler.length; k++) if (isaretler[k].ok) isaretSayi++;
   var etiket = sinyal;
   if (sinyal === "BEKLE" && likit && endUst && !kovala && guclu && zayif === 0 && dusus <= -0.12 && gun >= -0.02 && px >= ma10 * 0.97 && s >= 55 && isaretSayi >= 6) etiket = "ADAY";
+  // ---- GUCLU: 2024-2026 testinde (3 yilda da) ayni rejimdeki hisselerden iyi cikan tek kriter ailesi ----
+  var ma50 = sma(c, i, 50), ret20 = c[i] / c[i - 20] - 1;
+  var guclu20 = likit && gun > 0 && gun < 0.07 && ma20 > ma50 && px > ma50 && ret20 >= 0.10 && volx >= 0.9 && !!(endeks && endeks.ust === true);
+  if (guclu20 && sinyal !== "SAT") etiket = "GUCLU";
   var seviye = null;
   if (sinyal === "AL" || etiket === "ADAY") {
     var sr = Math.min(m - 0.2 * atr, px - 1.0 * atr), st = Math.max(sr, px - 2.5 * atr), risk = px - st;
     seviye = { giris: px, stop: st, hedef1: px + risk, hedef2: px + 2 * risk, risk: risk };
   }
+  if (etiket === "GUCLU") { var st = px - 2 * atr; seviye = { giris: px, stop: st, risk: px - st }; }
   var eksik = [];
   if (!likit) eksik.push("Hacim dusuk (ort. " + ortTl.toFixed(1) + " mn TL < " + esik + ")");
   if (s < alSkor) eksik.push("Skor " + Math.round(s) + " (" + alSkor + " gerekli)");
@@ -131,6 +136,11 @@ function analiz(o, h, l, c, v, esik, endeks) {
   if (!(volx >= 1)) eksik.push("Hacim " + volx.toFixed(1) + "x (1x gerekli)");
   if (!(px > ma10)) eksik.push("Fiyat MA10 (" + ma10.toFixed(2) + ") altinda");
   if (!(dusus <= -0.12)) eksik.push("Onceki dusus %" + (100 * -dusus).toFixed(0) + " (en az %12)");
+  if (etiket !== "GUCLU") {
+    if (!(ma20 > ma50 && px > ma50)) eksik.push("GUCLU icin: MA20 > MA50 ve fiyat MA50 ustunde olmali");
+    if (!(ret20 >= 0.10)) eksik.push("GUCLU icin: 20 gunde en az %10 yukselmis olmali (su an %" + (100 * ret20).toFixed(0) + ")");
+    if (!(endeks && endeks.ust === true)) eksik.push("GUCLU icin: BIST 100 20 gunluk ortalamanin ustunde olmali");
+  }
   var neden = [];
   if (hist[i] < 0 && (hist[i - 1] >= 0 || hist[i - 2] >= 0 || hist[i - 3] >= 0)) neden.push("MACD son 3 barda negatife dondu");
   if (asagi) neden.push("Fiyat MA10 altina indi");
@@ -138,7 +148,7 @@ function analiz(o, h, l, c, v, esik, endeks) {
   if (c[i] <= mn(c, i - 20, i)) neden.push("20 gunluk en dusuk kapanis");
   return { fiyat: c[i], gun: gun, bes: bes, dusus: dusus, dipten: dipYuk, dipGun: dipGun, rsi: rsiNow,
     macd: macdT, etiket: etiket, isaretler: isaretler, isaretSayi: isaretSayi, hacimX: volx, ortHacim: ortTl, likit: likit, skor: Math.round(s), zayif: zayif, sinyal: sinyal,
-    atr: atr, ma10: ma10, ma20: ma20, zirve: zirve, dip: m, destek: destek, direnc: direnc, seviye: seviye, eksik: eksik, neden: neden };
+    atr: atr, ma10: ma10, ma20: ma20, zirve: zirve, dip: m, destek: destek, direnc: direnc, ma50: ma50, ret20: ret20, seviye: seviye, eksik: eksik, neden: neden };
 }
 function seriCikar(js) {
   try {
