@@ -16,7 +16,7 @@ th{position:sticky;top:0;background:var(--hd);color:#fff;font-size:12px;z-index:
 td.sym,th:first-child{text-align:left;padding-left:8px;padding-right:6px;width:1%;position:sticky;left:0;background:var(--bg);z-index:1}th:first-child{background:var(--hd);z-index:3}
 td:nth-child(2),th:nth-child(2){text-align:center}
 .kb{margin-top:12px}.ok{color:var(--al)}.no{color:var(--mut)}#pz{padding:0 14px 8px;font-size:13px}.tag{display:inline-block;min-width:44px;text-align:center;padding:3px 6px;border-radius:6px;color:#fff;font-weight:700;font-size:12px}
-.GUCLU{background:#0f9d8a}.ADAY{background:#3b7ddd}.AL{background:var(--al)}.SAT{background:var(--sat)}.BEKLE{background:var(--bek)}
+.ERKEN{background:#e08a00}.GUCLU{background:#0f9d8a}.ADAY{background:#3b7ddd}.AL{background:var(--al)}.SAT{background:var(--sat)}.BEKLE{background:var(--bek)}
 .pos{color:var(--al)}.neg{color:var(--sat)}tr.dim td{opacity:.55}small{color:var(--mut)}
 footer{padding:12px 14px;color:var(--mut);font-size:12px}
 #ed{display:none;padding:0 14px 10px}#ed textarea{width:100%;height:160px}
@@ -24,7 +24,7 @@ footer{padding:12px 14px;color:var(--mut);font-size:12px}
 :root{--card:#f6f7f9}@media(prefers-color-scheme:dark){:root{--card:#171d26}}
 </style></head><body>
 <header><h1>BIST Katilim - Donus Tarayici</h1><div class="mut" id="ozet">Hazir. TARA'ya dokun.</div></header>
-<div class="bar"><button class="go" id="tara">TARA</button><button data-f="" class="on f">Hepsi</button><button data-f="GUCLU" class="f">GUCLU</button><button data-f="AL" class="f">AL</button><button data-f="ADAY" class="f">ADAY</button>
+<div class="bar"><button class="go" id="tara">TARA</button><button data-f="" class="on f">Hepsi</button><button data-f="ERKEN" class="f">ERKEN</button><button data-f="GUCLU" class="f">GUCLU</button><button data-f="AL" class="f">AL</button><button data-f="ADAY" class="f">ADAY</button>
 <button data-f="SAT" class="f">SAT</button><button data-f="BEKLE" class="f">BEKLE</button><button id="lb">Liste</button><button id="kyt">Kayitlar</button>
 <input id="q" placeholder="Sembol ara"></div>
 <div id="ed"><div class="mut">Hisse listesi (bosluk veya satirla ayir, .IS yazma). Katilim listesi degisince burayi guncelle.</div>
@@ -33,7 +33,7 @@ footer{padding:12px 14px;color:var(--mut);font-size:12px}
 <div id="pz" class="mut"></div>
 <div class="prog"><div id="pb"></div></div>
 <div class="wrap"><table><thead><tr><th>Hisse</th><th>Sinyal</th><th>Skor</th><th>Fiyat</th><th>Gun</th><th>5 Gun</th><th>Dusus</th><th>Dipten</th><th>Dip (gun)</th><th>RSI</th><th>MACD</th><th>Hacim</th><th>Ort. hacim<br>(mn TL)</th><th>Zayiflik<br>(0-4)</th></tr></thead><tbody id="b"></tbody></table></div>
-<footer><b>GUCLU:</b> likit, bugun %0-7 yukari, MA20 &gt; MA50, fiyat MA50 ustunde, 20 gunde &ge; %10 yukselis, hacim &ge; 0,9x, BIST 100 20g ortalama ustunde (2024-26 testinde kucuk ama tutarli avantaj). <b>AL ve ADAY: 2024-26 testinde rastgele secimden iyi cikmadi; yalnizca eleme icin kullan.</b> SAT testte tutarliydi. AL: skor &ge; 70, zayiflik 0, bugun yukari, hacim &ge; 1x, MA10 ustunde, onceki dusus &ge; %12. SAT: zayiflik &ge; 2, skor &lt; 35, bugun asagi, MA10 altinda ve (zayiflik 3+ veya %3+ dusus + hacim 1.3x). ADAY: AL degil ama zayiflik 0, onceki dusus >= %12, MA10'a yakin, skor >= 50 ve 8 erken isaretten en az 5'i var. Digerleri BEKLE; dusuk hacimli hisse AL olamaz.
+<footer><b>ERKEN:</b> 12:00 sinyali: gun ici %1,5-7 yukari, fiyat ilk saat tepesi ve VWAP ustunde, ayni saate gore hacim &ge; 1,5x, gunluk trend yukari (taramayi 12:00 sonrasi yap; 2025-26 testinde kucuk avantaj). <b>GUCLU:</b> likit, bugun %0-7 yukari, MA20 &gt; MA50, fiyat MA50 ustunde, 20 gunde &ge; %10 yukselis, hacim &ge; 0,9x, BIST 100 20g ortalama ustunde (2024-26 testinde kucuk ama tutarli avantaj). <b>AL ve ADAY: 2024-26 testinde rastgele secimden iyi cikmadi; yalnizca eleme icin kullan.</b> SAT testte tutarliydi. AL: skor &ge; 70, zayiflik 0, bugun yukari, hacim &ge; 1x, MA10 ustunde, onceki dusus &ge; %12. SAT: zayiflik &ge; 2, skor &lt; 35, bugun asagi, MA10 altinda ve (zayiflik 3+ veya %3+ dusus + hacim 1.3x). ADAY: AL degil ama zayiflik 0, onceki dusus >= %12, MA10'a yakin, skor >= 50 ve 8 erken isaretten en az 5'i var. Digerleri BEKLE; dusuk hacimli hisse AL olamaz.
 Bu bir tarama filtresidir, tahmin degildir; esikler gecmis veride test edilmemistir. Haber/KAP/tedbir durumunu kontrol etmeden islem yapmayin. Yatirim tavsiyesi degildir. Veri: Yahoo Finance, gecikmeli olabilir.</footer>
 <div id="ov"></div>
 <script src="analiz.js"></script>
@@ -45,15 +45,15 @@ var sonuc=[],yok=[],f="",q="",bekleyen={},kuyruk=[],aktif=0,toplam=0,bitti=0,esi
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s).replace(/[&<>]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;"}[c]})}
 function pc(x,s){return(s===false?"":x>=0?"+":"")+(100*x).toFixed(1)+"%"}
-var SIRA={GUCLU:0,AL:1,ADAY:2,SAT:3,BEKLE:4},endeks=null,basladi=false;
+var SIRA={ERKEN:0,GUCLU:1,AL:2,ADAY:3,SAT:4,BEKLE:5},endeks=null,basladi=false;
 function ciz(){
-  var a=sonuc.slice().sort(function(x,y){return(x.likit!==y.likit?(x.likit?-1:1):0)||SIRA[x.etiket]-SIRA[y.etiket]||(x.etiket==="GUCLU"?y.ret20-x.ret20:0)||(x.etiket==="ADAY"?y.isaretSayi-x.isaretSayi:0)||(x.etiket==="SAT"?y.zayif-x.zayif:0)||y.skor-x.skor});
+  var a=sonuc.slice().sort(function(x,y){return(x.likit!==y.likit?(x.likit?-1:1):0)||SIRA[x.etiket]-SIRA[y.etiket]||(x.etiket==="ERKEN"?y.erken.volr-x.erken.volr:0)||(x.etiket==="GUCLU"?y.ret20-x.ret20:0)||(x.etiket==="ADAY"?y.isaretSayi-x.isaretSayi:0)||(x.etiket==="SAT"?y.zayif-x.zayif:0)||y.skor-x.skor});
   var h="";a.forEach(function(r){
     if(f&&r.etiket!==f)return;if(q&&(r.sembol+" "+r.ad).toUpperCase().indexOf(q)<0)return;
     h+='<tr data-s="'+r.sembol+'" class="'+(r.likit?"":"dim")+'"><td class="sym"><b>'+r.sembol+'</b>'+(r.likit?"":'<br><small>dusuk hcm</small>')+'</td><td><span class="tag '+r.etiket+'">'+r.etiket+'</span></td><td>'+r.skor+'</td><td>'+r.fiyat.toFixed(2)+'</td><td class="'+(r.gun>0?"pos":r.gun<0?"neg":"")+'">'+pc(r.gun)+'</td><td>'+pc(r.bes)+'</td><td>'+pc(r.dusus,false)+'</td><td>'+pc(r.dipten)+'</td><td>'+r.dipGun+'</td><td>'+r.rsi.toFixed(0)+'</td><td>'+r.macd+'</td><td>'+r.hacimX.toFixed(1)+'x</td><td>'+r.ortHacim.toFixed(1)+'</td><td>'+r.zayif+'</td></tr>'});
   $("b").innerHTML=h;document.querySelectorAll("#b tr").forEach(function(tr){tr.onclick=function(){ac(tr.dataset.s)}});
-  var n={GUCLU:0,AL:0,ADAY:0,SAT:0,BEKLE:0};sonuc.forEach(function(r){n[r.etiket]++});
-  $("ozet").textContent=new Date().toLocaleString("tr-TR")+" | "+sonuc.length+" hisse | AL "+n.AL+" ADAY "+n.ADAY+" SAT "+n.SAT+" BEKLE "+n.BEKLE+" | veri yok "+yok.length+(calisiyor?" | taraniyor "+bitti+"/"+toplam:"");
+  var n={ERKEN:0,GUCLU:0,AL:0,ADAY:0,SAT:0,BEKLE:0};sonuc.forEach(function(r){n[r.etiket]++});
+  $("ozet").textContent=new Date().toLocaleString("tr-TR")+" | "+sonuc.length+" hisse | ERKEN "+n.ERKEN+" GUCLU "+n.GUCLU+" AL "+n.AL+" ADAY "+n.ADAY+" SAT "+n.SAT+" BEKLE "+n.BEKLE+" | veri yok "+yok.length+(calisiyor?" | taraniyor "+bitti+"/"+toplam:"");
 }
 function sonraki(){
   while(aktif<8&&kuyruk.length){var s=kuyruk.shift();aktif++;s.dTxt=null;s.iTxt=null;s.dOk=false;s.iOk=false;bekleyen[s.sym]=s;Android.fetch(s.sym);Android.fetchI(s.sym)}
@@ -66,8 +66,8 @@ function bit(sym){
   var s=bekleyen[sym];if(!s||!(s.dOk&&s.iOk))return;delete bekleyen[sym];aktif--;
   var txt=s.dTxt,r=null;
   if(txt){try{var d=seriCikar(JSON.parse(txt));if(d){
-    if(s.iTxt){try{gunIciUygula(d,JSON.parse(s.iTxt))}catch(e2){}}
-    r=analiz(d.o,d.h,d.l,d.c,d.v,esik,endeks);if(r){r.sembol=sym;r.ad=d.ad||sym;r.tarih=d.tarih;r.pz=d.piyasaZamani}}}catch(e){}}
+    var ij=null;if(s.iTxt){try{ij=JSON.parse(s.iTxt);gunIciUygula(d,ij)}catch(e2){ij=null}}
+    r=analiz(d.o,d.h,d.l,d.c,d.v,esik,endeks);if(r){r.sembol=sym;r.ad=d.ad||sym;r.tarih=d.tarih;r.pz=d.piyasaZamani;if(ij){try{erkenUygula(r,d,ij)}catch(e3){}}}}}catch(e){}}
   if(!r&&txt===""&&s.deneme<2){s.deneme++;kuyruk.push(s)}else{bitti++;if(r)sonuc.push(r);else yok.push(sym)}
   $("pb").style.width=(100*bitti/toplam)+"%";if(bitti%10===0)ciz();sonraki();
 }
@@ -84,7 +84,14 @@ function ac(sym){
   var r=sonuc.filter(function(x){return x.sembol===sym})[0];if(!r)return;
   var v=r.seviye,h='<button id="kp">&larr; Kapat</button><h2 style="margin-top:12px">'+r.sembol+' <span class="tag '+r.etiket+'">'+r.etiket+'</span></h2><div class="mut">'+esc(r.ad)+' | veri: '+vz(r)+'</div>'+
   '<div style="margin-top:8px"><span class="big">'+nf(r.fiyat)+'</span> <small>gun '+pc(r.gun)+' | skor '+r.skor+' | zayiflik '+r.zayif+' | RSI '+r.rsi.toFixed(0)+'</small></div>';
-  if(r.etiket==="GUCLU"&&v){
+  if(r.etiket==="ERKEN"&&v){
+    h+='<div class="note"><b>ERKEN (12:00 sinyali):</b> gun ici erken hareket filtresinin tum sartlari saglaniyor:<ul>'+r.erken.k.map(function(x){return'<li class="'+(x.ok?"ok":"no")+'">'+(x.ok?"&#10003; ":"&#10007; ")+x.t+'</li>'}).join("")+'</ul>'+
+    '2025-26 saatlik testinde bu tur hisseler, ayni saatte yesil olan diger hisselerden 2-3 gunde ortalama +%0,3 ile +%1 puan daha iyi gitti; <b>mutlak getiri sifira yakindi</b>, ayni gun kapanisinda avantaj yoktu. Kucuk bir avantaj, kanit sinirli (2 yil).'+(r.guclu?' Hisse ayrica gunluk <b>GUCLU</b> kriterini de sagliyor.':'')+'</div>'+
+    '<div class="g"><div class="k"><span>GIRIS (12:00 fiyati)</span><b>'+nf(v.giris)+'</b></div>'+
+    '<div class="k st"><span>ZARAR DURDUR (2 ATR)</span><b>'+p2(v.stop,v.giris)+'</b></div></div>'+
+    '<div class="note mut">Test edilen cikis: giris gununden 2-3 is gunu sonraki kapanis (ayni gun kapanisi degil). Stop test edilmedi. Direnc '+nf(r.direnc)+' ('+pc(r.direnc/r.fiyat-1)+' uzakta). Bu sinyal 12:00 saatine gore hesaplanir; taramayi 12:00-12:30 arasi yap.</div>'+
+    '<div class="note"><b>Elle kontrol:</b><ul><li>KAP haberi ve tedbir durumu</li><li>Tavana yakin mi (%7+ olsaydi zaten secilmezdi)</li><li>Zarar durdurmayi onceden belirle</li></ul></div>';
+  }else if(r.etiket==="GUCLU"&&v){
     h+='<div class="note"><b>GUCLU:</b> 20 gunde %'+(100*r.ret20).toFixed(0)+' yukselmis, MA20 &gt; MA50, fiyat MA50 ustunde, bugun yesil (%7 altinda), BIST 100 20 gunluk ortalamanin ustunde.<br>'+
     '2024-2026 testinde bu tur hisseler, ayni piyasa rejimindeki diger hisselerden ortalama 5 gunde yaklasik +%0,3 ile +%0,9, 10 gunde yaklasik +%0,5 ile +%2 puan daha iyi gitti. <b>Avantaj kucuk;</b> 3 gunde zayif, <b>5-10 gunde daha belirgin</b>. Mutlak getiri 2026\'da yine de eksiydi.</div>'+
     '<div class="g"><div class="k"><span>GIRIS (son fiyat)</span><b>'+nf(v.giris)+'</b></div>'+

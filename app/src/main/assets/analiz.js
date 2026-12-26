@@ -148,7 +148,7 @@ function analiz(o, h, l, c, v, esik, endeks) {
   if (c[i] <= mn(c, i - 20, i)) neden.push("20 gunluk en dusuk kapanis");
   return { fiyat: c[i], gun: gun, bes: bes, dusus: dusus, dipten: dipYuk, dipGun: dipGun, rsi: rsiNow,
     macd: macdT, etiket: etiket, isaretler: isaretler, isaretSayi: isaretSayi, hacimX: volx, ortHacim: ortTl, likit: likit, skor: Math.round(s), zayif: zayif, sinyal: sinyal,
-    atr: atr, ma10: ma10, ma20: ma20, zirve: zirve, dip: m, destek: destek, direnc: direnc, ma50: ma50, ret20: ret20, seviye: seviye, eksik: eksik, neden: neden };
+    atr: atr, ma10: ma10, ma20: ma20, zirve: zirve, dip: m, guclu: etiket === "GUCLU", destek: destek, direnc: direnc, ma50: ma50, ret20: ret20, seviye: seviye, eksik: eksik, neden: neden };
 }
 function seriCikar(js) {
   try {
@@ -177,9 +177,10 @@ function seriCikar(js) {
 function gunIciUygula(d, js) {
   var r = js.chart.result[0], q = r.indicators.quote[0], ts = r.timestamp || [], n = d.c.length;
   var gun = function (t) { return Math.floor((t + 10800) / 86400); };
-  var lastC = null, lastT = 0, hi = -Infinity, lo = Infinity, vol = 0, first = null;
+  var lastC = null, lastT = 0, hi = -Infinity, lo = Infinity, vol = 0, first = null, sonGun = null;
+  for (var i = ts.length - 1; i >= 0; i--) if (q.close[i] != null) { sonGun = gun(ts[i]); break; }
   for (var i = 0; i < ts.length; i++) {
-    if (q.close[i] == null) continue;
+    if (q.close[i] == null || gun(ts[i]) !== sonGun) continue;
     if (first === null) first = q.open[i] != null ? q.open[i] : q.close[i];
     lastC = q.close[i]; lastT = ts[i];
     hi = Math.max(hi, q.high[i] != null ? q.high[i] : lastC); lo = Math.min(lo, q.low[i] != null ? q.low[i] : lastC);
@@ -196,4 +197,66 @@ function gunIciUygula(d, js) {
   d.tarih = lastT; d.piyasaZamani = lastT;
   return true;
 }
-if (typeof module !== "undefined") module.exports = { gunIciUygula: gunIciUygula, analiz: analiz, seriCikar: seriCikar };
+
+// ---- ERKEN: gun ici 12:00 sinyali (saatlik testte 2025-26'da ayni saatteki yesil hisselerden iyi cikti) ----
+// Kosullar (12:00 itibariyle): gun ici %1,5-7 yukari; fiyat ilk saatin tepesinin ustunde ve VWAP ustunde;
+// ayni saate kadar birikmis hacim son ~20 gunun ayni saatine gore >= 1,5x; onceki gun MA20 > MA50 ve kapanis MA50 ustunde; likit.
+function erkenUygula(r, d, js) {
+  var res = js.chart.result[0], q = res.indicators.quote[0], ts = res.timestamp || [], n = d.c.length;
+  var gun = function (t) { return Math.floor((t + 10800) / 86400); }, tod = function (t) { return (t + 10800) % 86400; };
+  var KES = 43200, ILK = 39600;   // 12:00 ve 11:00 (Istanbul saati, saniye)
+  var gunler = {}, sira = [];
+  for (var i = 0; i < ts.length; i++) {
+    if (q.close[i] == null) continue;
+    var g = gun(ts[i]);
+    if (!gunler[g]) { gunler[g] = []; sira.push(g); }
+    gunler[g].push(i);
+  }
+  if (!sira.length || n < 60) return;
+  var bugun = sira[sira.length - 1];
+  if (gun(d.tarih || 0) !== bugun) return;                       // bugunun gun ici verisi yok
+  var bI = gunler[bugun].filter(function (k) { return tod(ts[k]) < KES; });
+  if (!bI.length || tod(ts[bI[bI.length - 1]]) < KES - 900) { r.erken = { bekle: "12:00'dan sonra hesaplanir" }; return; }
+  var ilk = gunler[bugun].filter(function (k) { return tod(ts[k]) < ILK; });
+  if (!ilk.length) return;
+  var orh = -Infinity; ilk.forEach(function (k) { orh = Math.max(orh, q.high[k] != null ? q.high[k] : q.close[k]); });
+  var cumV = 0, pv = 0;
+  bI.forEach(function (k) {
+    var cl = q.close[k], hi = q.high[k] != null ? q.high[k] : cl, lo = q.low[k] != null ? q.low[k] : cl, v = q.volume[k] || 0;
+    cumV += v; pv += ((hi + lo + cl) / 3) * v;
+  });
+  var px = q.close[bI[bI.length - 1]], vwap = cumV > 0 ? pv / cumV : px;
+  var onceki = [];
+  for (var s = sira.length - 2; s >= 0 && onceki.length < 20; s--) {
+    var ks = gunler[sira[s]].filter(function (k) { return tod(ts[k]) < KES; });
+    if (ks.length < 15) continue;
+    var tv = 0; ks.forEach(function (k) { tv += q.volume[k] || 0; });
+    onceki.push(tv);
+  }
+  if (onceki.length < 10) { r.erken = { yok: "gecmis gun ici hacim verisi yok (uygulamayi guncelle)" }; return; }
+  var ort = 0; onceki.forEach(function (x) { ort += x; }); ort /= onceki.length;
+  var volr = ort > 0 ? cumV / ort : 0;
+  var pc = d.c[n - 2], m20 = 0, m50 = 0;
+  for (var k = n - 21; k <= n - 2; k++) m20 += d.c[k]; m20 /= 20;
+  for (var k = n - 51; k <= n - 2; k++) m50 += d.c[k]; m50 /= 50;
+  var ret = px / pc - 1;
+  var e = {
+    px: px, ret: ret, volr: volr, orh: orh, vwap: vwap, trend: m20 > m50 && pc > m50,
+    k: [
+      { ok: ret >= 0.015 && ret < 0.07, t: "12:00'a kadar %1,5-7 yukari (su an %" + (100 * ret).toFixed(1) + ")" },
+      { ok: volr >= 1.5, t: "Ayni saate gore hacim >= 1,5x (su an " + volr.toFixed(1) + "x)" },
+      { ok: px > orh, t: "Fiyat ilk saatin tepesinin (" + orh.toFixed(2) + ") ustunde" },
+      { ok: px > vwap, t: "Fiyat gun ici VWAP (" + vwap.toFixed(2) + ") ustunde" },
+      { ok: m20 > m50 && pc > m50, t: "Onceki gun MA20 > MA50 ve kapanis MA50 ustunde" },
+      { ok: r.likit, t: "Yeterli islem hacmi (likit)" }
+    ]
+  };
+  e.ok = e.k.every(function (x) { return x.ok; });
+  r.erken = e;
+  if (e.ok && r.sinyal !== "SAT") {
+    r.etiket = "ERKEN";
+    var st = px - 2 * r.atr;
+    r.seviye = { giris: px, stop: st, risk: px - st };
+  }
+}
+if (typeof module !== "undefined") module.exports = { erkenUygula: erkenUygula, gunIciUygula: gunIciUygula, analiz: analiz, seriCikar: seriCikar };
