@@ -65,7 +65,7 @@ public class MainActivity extends Activity {
         public void fetch(final String raw) { run(raw, "range=1y&interval=1d", "onData"); }
 
         @JavascriptInterface
-        public void fetchI(final String raw) { run(raw, "range=1d&interval=5m", "onDataI"); }
+        public void fetchI(final String raw) { run(raw, "range=1mo&interval=5m", "onDataI"); }
 
         private void run(final String raw, final String qs, final String cb) {
             final String sym = raw.replaceAll("[^A-Za-z0-9]", "");
