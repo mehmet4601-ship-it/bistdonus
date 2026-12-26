@@ -33,7 +33,7 @@ footer{padding:12px 14px;color:var(--mut);font-size:12px}
 <div id="pz" class="mut"></div>
 <div class="prog"><div id="pb"></div></div>
 <div class="wrap"><table><thead><tr><th>Hisse</th><th>Sinyal</th><th>Skor</th><th>Fiyat</th><th>Gun</th><th>5 Gun</th><th>Dusus</th><th>Dipten</th><th>Dip (gun)</th><th>RSI</th><th>MACD</th><th>Hacim</th><th>Ort. hacim<br>(mn TL)</th><th>Zayiflik<br>(0-4)</th></tr></thead><tbody id="b"></tbody></table></div>
-<footer><b>ERKEN:</b> 12:00 sinyali: gun ici %1,5-7 yukari, fiyat ilk saat tepesi ve VWAP ustunde, ayni saate gore hacim &ge; 1,5x, gunluk trend yukari (taramayi 12:00 sonrasi yap; 2025-26 testinde kucuk avantaj). <b>GUCLU:</b> likit, bugun %0-7 yukari, MA20 &gt; MA50, fiyat MA50 ustunde, 20 gunde &ge; %10 yukselis, hacim &ge; 0,9x, BIST 100 20g ortalama ustunde (2024-26 testinde kucuk ama tutarli avantaj). <b>AL ve ADAY: 2024-26 testinde rastgele secimden iyi cikmadi; yalnizca eleme icin kullan.</b> SAT testte tutarliydi. AL: skor &ge; 70, zayiflik 0, bugun yukari, hacim &ge; 1x, MA10 ustunde, onceki dusus &ge; %12. SAT: zayiflik &ge; 2, skor &lt; 35, bugun asagi, MA10 altinda ve (zayiflik 3+ veya %3+ dusus + hacim 1.3x). ADAY: AL degil ama zayiflik 0, onceki dusus >= %12, MA10'a yakin, skor >= 50 ve 8 erken isaretten en az 5'i var. Digerleri BEKLE; dusuk hacimli hisse AL olamaz.
+<footer><b>ERKEN:</b> 12:00 (gun ici %1,5-7) ya da 13:00 (gun ici %3-7 ve endeks ustunde) sinyali: fiyat ilk saat tepesi ve VWAP ustunde, ayni saate gore hacim &ge; 1,5x, gunluk trend yukari (taramayi 12:00-13:30 arasi yap; 2025-26 testinde kucuk avantaj). <b>GUCLU:</b> likit, bugun %0-7 yukari, MA20 &gt; MA50, fiyat MA50 ustunde, 20 gunde &ge; %10 yukselis, hacim &ge; 0,9x, BIST 100 20g ortalama ustunde (2024-26 testinde kucuk ama tutarli avantaj). <b>AL ve ADAY: 2024-26 testinde rastgele secimden iyi cikmadi; yalnizca eleme icin kullan.</b> SAT testte tutarliydi. AL: skor &ge; 70, zayiflik 0, bugun yukari, hacim &ge; 1x, MA10 ustunde, onceki dusus &ge; %12. SAT: zayiflik &ge; 2, skor &lt; 35, bugun asagi, MA10 altinda ve (zayiflik 3+ veya %3+ dusus + hacim 1.3x). ADAY: AL degil ama zayiflik 0, onceki dusus >= %12, MA10'a yakin, skor >= 50 ve 8 erken isaretten en az 5'i var. Digerleri BEKLE; dusuk hacimli hisse AL olamaz.
 Bu bir tarama filtresidir, tahmin degildir; esikler gecmis veride test edilmemistir. Haber/KAP/tedbir durumunu kontrol etmeden islem yapmayin. Yatirim tavsiyesi degildir. Veri: Yahoo Finance, gecikmeli olabilir.</footer>
 <div id="ov"></div>
 <script src="analiz.js"></script>
@@ -67,7 +67,7 @@ function bit(sym){
   var txt=s.dTxt,r=null;
   if(txt){try{var d=seriCikar(JSON.parse(txt));if(d){
     var ij=null;if(s.iTxt){try{ij=JSON.parse(s.iTxt);gunIciUygula(d,ij)}catch(e2){ij=null}}
-    r=analiz(d.o,d.h,d.l,d.c,d.v,esik,endeks);if(r){r.sembol=sym;r.ad=d.ad||sym;r.tarih=d.tarih;r.pz=d.piyasaZamani;if(ij){try{erkenUygula(r,d,ij)}catch(e3){}}}}}catch(e){}}
+    r=analiz(d.o,d.h,d.l,d.c,d.v,esik,endeks);if(r){r.sembol=sym;r.ad=d.ad||sym;r.tarih=d.tarih;r.pz=d.piyasaZamani;if(ij){try{erkenUygula(r,d,ij,endeks)}catch(e3){}}}}}catch(e){}}
   if(!r&&txt===""&&s.deneme<2){s.deneme++;kuyruk.push(s)}else{bitti++;if(r)sonuc.push(r);else yok.push(sym)}
   $("pb").style.width=(100*bitti/toplam)+"%";if(bitti%10===0)ciz();sonraki();
 }
@@ -85,11 +85,11 @@ function ac(sym){
   var v=r.seviye,h='<button id="kp">&larr; Kapat</button><h2 style="margin-top:12px">'+r.sembol+' <span class="tag '+r.etiket+'">'+r.etiket+'</span></h2><div class="mut">'+esc(r.ad)+' | veri: '+vz(r)+'</div>'+
   '<div style="margin-top:8px"><span class="big">'+nf(r.fiyat)+'</span> <small>gun '+pc(r.gun)+' | skor '+r.skor+' | zayiflik '+r.zayif+' | RSI '+r.rsi.toFixed(0)+'</small></div>';
   if(r.etiket==="ERKEN"&&v){
-    h+='<div class="note"><b>ERKEN (12:00 sinyali):</b> gun ici erken hareket filtresinin tum sartlari saglaniyor:<ul>'+r.erken.k.map(function(x){return'<li class="'+(x.ok?"ok":"no")+'">'+(x.ok?"&#10003; ":"&#10007; ")+x.t+'</li>'}).join("")+'</ul>'+
+    h+='<div class="note"><b>ERKEN ('+r.erken.saat+' sinyali):</b> gun ici erken hareket filtresinin tum sartlari saglaniyor:<ul>'+r.erken.k.map(function(x){return'<li class="'+(x.ok?"ok":"no")+'">'+(x.ok?"&#10003; ":"&#10007; ")+x.t+'</li>'}).join("")+'</ul>'+
     '2025-26 saatlik testinde bu tur hisseler, ayni saatte yesil olan diger hisselerden 2-3 gunde ortalama +%0,3 ile +%1 puan daha iyi gitti; <b>mutlak getiri sifira yakindi</b>, ayni gun kapanisinda avantaj yoktu. Kucuk bir avantaj, kanit sinirli (2 yil).'+(r.guclu?' Hisse ayrica gunluk <b>GUCLU</b> kriterini de sagliyor.':'')+'</div>'+
-    '<div class="g"><div class="k"><span>GIRIS (12:00 fiyati)</span><b>'+nf(v.giris)+'</b></div>'+
+    '<div class="g"><div class="k"><span>GIRIS ('+r.erken.saat+' fiyati)</span><b>'+nf(v.giris)+'</b></div>'+
     '<div class="k st"><span>ZARAR DURDUR (2 ATR)</span><b>'+p2(v.stop,v.giris)+'</b></div></div>'+
-    '<div class="note mut">Test edilen cikis: giris gununden 2-3 is gunu sonraki kapanis (ayni gun kapanisi degil). Stop test edilmedi. Direnc '+nf(r.direnc)+' ('+pc(r.direnc/r.fiyat-1)+' uzakta). Bu sinyal 12:00 saatine gore hesaplanir; taramayi 12:00-12:30 arasi yap.</div>'+
+    '<div class="note mut">Test edilen cikis: giris gununden 2-3 is gunu sonraki kapanis (ayni gun kapanisi degil). Stop test edilmedi. Direnc '+nf(r.direnc)+' ('+pc(r.direnc/r.fiyat-1)+' uzakta). Sinyal 12:00 ve 13:00 saatlerine gore hesaplanir (11:00 ve 14:00 sonrasi testte tutarli degildi); taramayi 12:00-13:30 arasi yap.</div>'+
     '<div class="note"><b>Elle kontrol:</b><ul><li>KAP haberi ve tedbir durumu</li><li>Tavana yakin mi (%7+ olsaydi zaten secilmezdi)</li><li>Zarar durdurmayi onceden belirle</li></ul></div>';
   }else if(r.etiket==="GUCLU"&&v){
     h+='<div class="note"><b>GUCLU:</b> 20 gunde %'+(100*r.ret20).toFixed(0)+' yukselmis, MA20 &gt; MA50, fiyat MA50 ustunde, bugun yesil (%7 altinda), BIST 100 20 gunluk ortalamanin ustunde.<br>'+
