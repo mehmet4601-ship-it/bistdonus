@@ -58,7 +58,7 @@ function ciz(){
 function sonraki(){
   while(aktif<8&&kuyruk.length){var s=kuyruk.shift();aktif++;s.dTxt=null;s.iTxt=null;s.dOk=false;s.iOk=false;bekleyen[s.sym]=s;Android.fetch(s.sym);Android.fetchI(s.sym)}
   if(!kuyruk.length&&aktif===0&&calisiyor){calisiyor=false;$("tara").disabled=false;$("tara").textContent="TARA";
-    if(yok.length)$("ozet").title=yok.join(" ");ciz();if(yok.length)$("ozet").textContent+=" ("+yok.slice(0,12).join(" ")+(yok.length>12?" ...":"")+")"}
+    sinirla();if(yok.length)$("ozet").title=yok.join(" ");ciz();if(yok.length)$("ozet").textContent+=" ("+yok.slice(0,12).join(" ")+(yok.length>12?" ...":"")+")"}
 }
 function onData(sym,txt){if(sym==="XU100"){endeksIsle(txt);return}var s=bekleyen[sym];if(!s)return;s.dTxt=txt;s.dOk=true;bit(sym)}
 function onDataI(sym,txt){var s=bekleyen[sym];if(!s)return;s.iTxt=txt;s.iOk=true;bit(sym)}
@@ -72,6 +72,11 @@ function bit(sym){
   $("pb").style.width=(100*bitti/toplam)+"%";if(bitti%10===0)ciz();sonraki();
 }
 
+function sinirla(){
+  [["AL",8],["ADAY",10]].forEach(function(p){
+    var l=sonuc.filter(function(r){return r.etiket===p[0]}).sort(function(a,b){return (b.skor+b.isaretSayi)-(a.skor+a.isaretSayi)});
+    l.slice(p[1]).forEach(function(r){r.etiket="BEKLE";r.sinyal="BEKLE";r.eksik.unshift("Sira disi: en iyi "+p[1]+" "+p[0]+" gosterilir")})})
+}
 function p2(x,a){return nf(x)+" ("+((x-a)/a>=0?"+":"")+(100*(x-a)/a).toFixed(1)+"%)"}
 function nf(x){return x.toLocaleString("tr-TR",{minimumFractionDigits:2,maximumFractionDigits:2})}
 function vz(r){var t=r.pz||r.tarih;if(!t)return'?';var d=new Date(t*1000);return d.toLocaleDateString('tr-TR')+' '+d.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})}
@@ -123,7 +128,7 @@ $("kyt").onclick=kayitlar;
 function kapat(){var o=$("ov");if(o&&o.style.display==="block"){o.style.display="none";return true}return false}
 function endeksIsle(txt){
   try{var d=seriCikar(JSON.parse(txt)),n=d.c.length,ma=0;for(var k=n-20;k<n;k++)ma+=d.c[k];ma/=20;
-    endeks={bes:d.c[n-1]/d.c[n-6]-1,ust:d.c[n-1]>ma,fark:d.c[n-1]/ma-1,fiyat:d.c[n-1]};
+    endeks={gun:d.c[n-1]/d.c[n-2]-1,bes:d.c[n-1]/d.c[n-6]-1,ust:d.c[n-1]>ma,fark:d.c[n-1]/ma-1,fiyat:d.c[n-1]};
     $("pz").innerHTML='Piyasa (BIST 100): <b class="'+(endeks.ust?"ok":"neg")+'">'+(endeks.ust?"20 gunluk ortalamanin USTUNDE":"20 gunluk ortalamanin ALTINDA")+'</b> ('+pc(endeks.fark)+')'+(endeks.ust?"":" - AL sinyallerinde temkinli ol, kucuk tut")}
   catch(e){endeks=null;$("pz").textContent="Piyasa verisi alinamadi."}
   basla()}

@@ -60,10 +60,14 @@ function analiz(o, h, l, c, v, esik, endeks) {
   s += (bes > 0 && bes <= .15) ? 10 : bes > .15 ? 3 : 0;
   if (gun < -0.02) s -= 10;
   s = Math.max(0, Math.min(100, s));
+  var kovala = gun >= 0.07;                                  // gun icinde %7+ yukselmis: kovalama riski
+  var endUst = !(endeks && endeks.ust === false);            // endeks 20g ortalamanin altindaysa daha siki
+  var alSkor = endUst ? 85 : 90;
+  var guclu = !(endeks && endeks.gun != null) || gun > endeks.gun;  // bugun endeksten guclu mu
   var sinyal;
   if (!likit) sinyal = "BEKLE";
   else if (zayif >= 2 && s < 35 && gun < 0 && c[i] < sma(c, i, 10) && (zayif >= 3 || (gun <= -0.03 && volx >= 1.3))) sinyal = "SAT";
-  else if (s >= 70 && zayif === 0 && gun > 0 && volx >= 1 && c[i] > sma(c, i, 10) && dusus <= -0.12) sinyal = "AL";
+  else if (s >= alSkor && zayif === 0 && gun > 0 && !kovala && guclu && volx >= 1 && c[i] > sma(c, i, 10) && dusus <= -0.12) sinyal = "AL";
   else sinyal = "BEKLE";
   // ---- islem plani (detay penceresi icin) ----
   var tr = [], atr = 0;
@@ -110,7 +114,7 @@ function analiz(o, h, l, c, v, esik, endeks) {
   if (endeks && endeks.bes != null) isaretler.push({ ok: bes > endeks.bes, t: "Son 5 gunde endeksten guclu" });
   var isaretSayi = 0; for (var k = 0; k < isaretler.length; k++) if (isaretler[k].ok) isaretSayi++;
   var etiket = sinyal;
-  if (sinyal === "BEKLE" && likit && zayif === 0 && dusus <= -0.12 && gun >= -0.02 && px >= ma10 * 0.97 && s >= 50 && isaretSayi >= 5) etiket = "ADAY";
+  if (sinyal === "BEKLE" && likit && endUst && !kovala && guclu && zayif === 0 && dusus <= -0.12 && gun >= -0.02 && px >= ma10 * 0.97 && s >= 55 && isaretSayi >= 6) etiket = "ADAY";
   var seviye = null;
   if (sinyal === "AL" || etiket === "ADAY") {
     var sr = Math.min(m - 0.2 * atr, px - 1.0 * atr), st = Math.max(sr, px - 2.5 * atr), risk = px - st;
@@ -118,7 +122,10 @@ function analiz(o, h, l, c, v, esik, endeks) {
   }
   var eksik = [];
   if (!likit) eksik.push("Hacim dusuk (ort. " + ortTl.toFixed(1) + " mn TL < " + esik + ")");
-  if (s < 70) eksik.push("Skor " + Math.round(s) + " (70 gerekli)");
+  if (s < alSkor) eksik.push("Skor " + Math.round(s) + " (" + alSkor + " gerekli)");
+  if (kovala) eksik.push("Kovalama riski: bugun %" + (100 * gun).toFixed(1) + " yukselmis (%7 ustu AL/ADAY olmaz)");
+  if (!guclu) eksik.push("Bugun endeksten zayif (endeks " + (100 * endeks.gun).toFixed(1) + "%)");
+  if (!endUst) eksik.push("Endeks 20g ortalamanin altinda: AL icin skor " + alSkor + ", ADAY yok");
   if (zayif > 0) eksik.push("Zayiflik " + zayif + " (0 olmali)");
   if (!(gun > 0)) eksik.push("Bugun yukari kapanmadi");
   if (!(volx >= 1)) eksik.push("Hacim " + volx.toFixed(1) + "x (1x gerekli)");
